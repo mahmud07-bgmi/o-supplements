@@ -68,8 +68,16 @@
     try {
       const { data, error } = await client.from('store_state').select('payload').eq('owner_id', user.id).maybeSingle();
       if (error) throw error;
+      let payload = data?.payload || initial;
+      let clearedSupplierPurchases = false;
+      if (data && !payload.__supplierPurchasesCleared) {
+        payload = { ...payload, suppliers: [], purchases: [], __supplierPurchasesCleared: true };
+        const { error: clearError } = await client.from('store_state').update({ payload, updated_at: new Date().toISOString() }).eq('owner_id', user.id);
+        if (clearError) throw clearError;
+        clearedSupplierPurchases = true;
+      }
       cloudUser = user;
-      db = normalize(data?.payload || initial);
+      db = normalize(payload);
       localStorage.setItem('oSupplementDB_v4', JSON.stringify(db));
       renderAll();
       app.style.display = '';
@@ -77,7 +85,7 @@
       cloudReady = true;
       showStatus('Connected');
       installRealtime(user);
-      toast(data ? 'Cloud records loaded' : 'Cloud database connected · start with an empty store');
+      toast(clearedSupplierPurchases ? 'Supplier and purchase records cleared' : data ? 'Cloud records loaded' : 'Cloud database connected · start with an empty store');
     } catch (error) {
       cloudUser = null;
       cloudReady = false;
