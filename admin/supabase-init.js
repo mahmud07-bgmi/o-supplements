@@ -33,6 +33,7 @@
       <label for="syncEmail">Email</label><input id="syncEmail" type="email" autocomplete="username" placeholder="you@example.com">
       <label for="syncPassword">Password</label><input id="syncPassword" type="password" autocomplete="current-password" placeholder="Your account password">
       <div class="gatebuttons"><button id="syncSignIn" class="primary">Sign in</button><button id="syncSignUp">Create account</button></div>
+      <button type="button" class="pwa-install-button" id="gateInstallButton">⇩ Install app on this device</button>
       <p id="syncStatus" role="status" aria-live="polite">Use one account on both devices.</p>
     </div>`;
   document.body.appendChild(gate);
