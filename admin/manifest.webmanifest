@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "O Supplement — Store Management",
+  "short_name": "O Supplement",
+  "description": "O Supplement inventory, purchases and sales management",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "purpose": "any maskable",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
+
