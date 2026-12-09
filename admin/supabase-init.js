@@ -77,7 +77,48 @@
         if (resetPurchasesError) throw resetPurchasesError;
         clearedPurchases = true;
       }
-      cloudUser = user;
+      let correctedSales = false;
+      const correctionMarker = '__invoiceCorrectionInv1045Inv1044V1';
+      if (data && !payload[correctionMarker]) {
+        const records = Array.isArray(payload.sales) ? payload.sales : [];
+        const recentSale = records.find(sale => sale?.[0] === 'INV-1045' && sale?.[1] === 'Alpino Guwahati');
+        const olderSale = records.find(sale => sale?.[0] === 'INV-1044' && sale?.[1] === 'Alpino Guwahati');
+        const catalog = Array.isArray(payload.products) ? payload.products : [];
+        const oats = catalog.find(product => product?.[0] === 'Alpino Chocolate Oats 1Kg');
+        const restorableItems = recentSale && Array.isArray(recentSale[8])
+          ? recentSale[8].map(item => ({ item, product: catalog.find(product => product?.[0] === item?.name) }))
+          : [];
+        if (recentSale && olderSale && oats && recentSale !== olderSale && restorableItems.length && restorableItems.every(entry => entry.product && Number(entry.item.quantity) > 0)) {
+          for (const { item, product } of restorableItems) product[4] = Number(product[4] || 0) + Number(item.quantity);
+          const customer = (Array.isArray(payload.customers) ? payload.customers : []).find(record => record?.[0] === recentSale[1]);
+          if (customer) {
+            customer[2] = Math.max(0, Number(customer[2] || 0) - Number(recentSale[4] || 0));
+            customer[3] = Math.max(0, Number(customer[3] || 0) - Number(recentSale[5] || 0));
+            customer[4] = Math.max(0, Number(customer[4] || 0) - (Number(recentSale[4] || 0) - Number(recentSale[5] || 0)));
+          }
+          payload.sales = records.filter(sale => sale !== recentSale);
+          const items = Array.isArray(olderSale[8]) ? olderSale[8] : [];
+          const existingItem = items.find(item => item?.name === oats[0]);
+          if (existingItem) {
+            existingItem.quantity = 1;
+            existingItem.rate = Number(String(oats[3] || '').replace(/[^\d.-]/g, '')) || 0;
+            existingItem.total = existingItem.rate;
+          } else {
+            items.push({ name: oats[0], quantity: 1, rate: Number(String(oats[3] || '').replace(/[^\d.-]/g, '')) || 0, total: Number(String(oats[3] || '').replace(/[^\d.-]/g, '')) || 0 });
+          }
+          olderSale[8] = items;
+          olderSale[7] = items.reduce((sum, item) => {
+            const product = catalog.find(entry => entry?.[0] === item.name);
+            const buy = Number(String(product?.[2] || '').replace(/[^\d.-]/g, '')) || 0;
+            return sum + (Number(item.rate || 0) - buy) * Number(item.quantity || 0);
+          }, 0) - Number(olderSale[9] || 0);
+          olderSale[9] = Number(olderSale[9] || 0);
+          payload[correctionMarker] = true;
+          const { error: correctionError } = await client.from('store_state').update({ payload, updated_at: new Date().toISOString() }).eq('owner_id', user.id);
+          if (correctionError) throw correctionError;
+          correctedSales = true;
+        }
+      }      cloudUser = user;
       db = normalize(payload);
       localStorage.setItem('oSupplementDB_v4', JSON.stringify(db));
       renderAll();
@@ -86,7 +127,7 @@
       cloudReady = true;
       showStatus('Connected');
       installRealtime(user);
-      toast(clearedPurchases ? 'Purchase records cleared' : data ? 'Cloud records loaded' : 'Cloud database connected · start with an empty store');
+      toast(correctedSales ? 'INV-1045 removed · INV-1044 items and profit updated' : clearedPurchases ? 'Purchase records cleared' : data ? 'Cloud records loaded' : 'Cloud database connected · start with an empty store');
     } catch (error) {
       cloudUser = null;
       cloudReady = false;
