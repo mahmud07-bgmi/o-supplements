@@ -70,6 +70,16 @@
       const { data, error } = await client.from('store_state').select('payload').eq('owner_id', user.id).maybeSingle();
       if (error) throw error;
       let payload = data?.payload || initial;
+             // One-time clean start: retain catalogue and stock, clear transactions and balances.
+      const freshStartMarker = '__freshStartTransactionsClearedV1';
+      if (data && !payload[freshStartMarker]) {
+        payload = { ...payload, sales: [], purchases: [], expenses: [] };
+        for (const customer of (Array.isArray(payload.customers) ? payload.customers : [])) { customer[2] = 0; customer[3] = 0; customer[4] = 0; }
+        for (const supplier of (Array.isArray(payload.suppliers) ? payload.suppliers : [])) supplier[3] = '₹0';
+        payload[freshStartMarker] = true;
+        const { error: freshStartError } = await client.from('store_state').update({ payload, updated_at: new Date().toISOString() }).eq('owner_id', user.id);
+        if (freshStartError) throw freshStartError;
+      }
       let clearedPurchases = false;
       if (data && !payload.__purchasesZeroedV2) {
         payload = { ...payload, purchases: [], __purchasesZeroedV2: true };
