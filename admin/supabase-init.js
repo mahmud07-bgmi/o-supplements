@@ -71,7 +71,7 @@
       if (error) throw error;
       let payload = data?.payload || initial;
              // One-time clean start: retain catalogue and stock, clear transactions and balances.
-      const freshStartMarker = '__freshStartTransactionsClearedV1';
+            const freshStartMarker = '__freshStartTransactionsClearedV2';
       if (data && !payload[freshStartMarker]) {
         payload = { ...payload, sales: [], purchases: [], expenses: [] };
         for (const customer of (Array.isArray(payload.customers) ? payload.customers : [])) { customer[2] = 0; customer[3] = 0; customer[4] = 0; }
