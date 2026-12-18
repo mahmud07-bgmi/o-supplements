@@ -1,0 +1,63 @@
+(function () {
+  'use strict';
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const css = document.createElement('style');
+  css.textContent = `
+    .bill-sheet{background:#fff;color:#15233b;border-radius:14px;overflow:hidden;border:1px solid #dbe4f0;font:14px Arial,sans-serif}
+    .bill-banner{background:#12284c;color:white;padding:24px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+    .bill-brand{font-size:23px;font-weight:800;letter-spacing:1px}.bill-caption{font-size:10px;letter-spacing:2px;color:#a9c7ff;margin-top:5px}
+    .bill-body{padding:22px}.bill-meta{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #dbe4f0}
+    .bill-label{font-size:10px;font-weight:bold;letter-spacing:1px;color:#526784;text-transform:uppercase;margin-bottom:5px}.bill-items{width:100%;border-collapse:collapse;margin:18px 0}
+    .bill-items th,.bill-items td{padding:10px 5px;text-align:left;border-bottom:1px solid #e1e8f1}.bill-items th{font-size:10px;color:#526784;background:#f1f5fb;text-transform:uppercase}
+    .bill-items th:last-child,.bill-items td:last-child{text-align:right}.bill-summary{margin-left:auto;max-width:280px}.bill-line{display:flex;justify-content:space-between;padding:7px 0;gap:12px}
+    .bill-total{background:#eaf1ff;color:#153c82;padding:12px;border-radius:8px;font-weight:800;font-size:17px}.bill-foot{text-align:center;padding:15px;border-top:1px solid #dbe4f0;color:#526784;font-size:12px;line-height:1.6}
+    .bill-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.bill-actions button{cursor:pointer}
+  `;
+  document.head.append(css);
+  function sheet(sale) {
+    const items = Array.isArray(sale[8]) ? sale[8] : [];
+    const rows = items.length ? `<table class="bill-items"><thead><tr><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${items.map(item => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.quantity)}</td><td>${money(item.rate)}</td><td>${money(item.total)}</td></tr>`).join('')}</tbody></table>` : '<p>Item details were not recorded for this invoice.</p>';
+    return `<div class="bill-sheet"><div class="bill-banner"><div><div class="bill-brand">O SUPPLEMENT</div><div class="bill-caption">GYM NUTRITION & SUPPLEMENTS</div></div><b>INVOICE</b></div><div class="bill-body"><div class="bill-meta"><div><div class="bill-label">Billed to</div><b>${escapeHtml(sale[1])}</b></div><div><div class="bill-label">Invoice</div><b>${escapeHtml(sale[0])}</b></div><div><div class="bill-label">Date</div>${escapeHtml(sale[2])}</div><div><div class="bill-label">Payment</div>${escapeHtml(sale[3])}</div></div>${rows}<div class="bill-summary">${Number(sale[9]) > 0 ? `<div class="bill-line"><span>Discount</span><b>${money(sale[9])}</b></div>` : ''}<div class="bill-line bill-total"><span>Total</span><span>${money(sale[4])}</span></div><div class="bill-line"><span>Paid</span><b>${money(sale[5])}</b></div><div class="bill-line"><span>Due</span><b>${money(Math.max(0, sale[4]-sale[5]))}</b></div></div></div><div class="bill-foot"><b>Thank you for shopping with us!</b><br>Dhantola Bazar, Bongaigaon, Assam · 87248 11023</div></div>`;
+  }
+  function invoiceMessage(s) {
+    return `O SUPPLEMENT\nInvoice ${s[0]}\nCustomer: ${s[1]}\nDate: ${s[2]}\nPayment: ${s[3]}\n\n${invoiceItemsText(s)}\n${Number(s[9]) > 0 ? 'Discount: '+money(s[9])+'\n' : ''}\nTotal: ${money(s[4])}\nPaid: ${money(s[5])}\nDue: ${money(Math.max(0,s[4]-s[5]))}\nThank you!\n87248 11023`;
+  }
+  function whatsapp(phone, message) {
+    let digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length === 10) digits = '91' + digits;
+    if (!/^91[6-9]\d{9}$/.test(digits)) return toast('Add a valid 10-digit customer mobile number first');
+    window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(message), '_blank', 'noopener');
+    toast('WhatsApp message opened for review');
+  }
+  window.invoice = function (i) {
+    const s = db.sales[i];
+    if (!s) return;
+    el('modal').innerHTML = `<div class="modalhead"><h2>Invoice ${escapeHtml(s[0])}</h2><button class="close" onclick="closeModal()">×</button></div>${sheet(s)}<div class="bill-actions"><button class="btn" onclick="printInvoice(${i})">Print / Save PDF</button><button class="btn" id="billShare">Share invoice</button><button class="btn primary" id="billWhatsApp">WhatsApp</button></div>`;
+    el('billShare').onclick = () => navigator.share ? navigator.share({title:'O Supplement invoice',text:invoiceMessage(s)}).catch(()=>{}) : navigator.clipboard?.writeText(invoiceMessage(s)).then(()=>toast('Invoice copied')).catch(()=>toast('Sharing unavailable'));
+    el('billWhatsApp').onclick = () => sendWhatsApp(i);
+    el('modalback').classList.add('open');
+  };
+  window.printInvoice = function (i) {
+    const s = db.sales[i];
+    if (!s) return;
+    const win = window.open('', '_blank', 'width=680,height=800');
+    if (!win) return toast('Allow pop-ups to print or save PDF');
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(s[0])} O Supplement</title><style>body{margin:24px;font-family:Arial,sans-serif}${css.textContent}@media print{body{margin:0}.bill-banner,.bill-total{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${sheet(s)}</body></html>`);
+    win.document.close();
+    win.focus();
+    win.print();
+  };
+  window.sendWhatsApp = function (i) {
+    const s = db.sales[i];
+    if (!s) return;
+    const customer = db.customers.find(c => c[0] === s[1]);
+    whatsapp(customer?.[1], invoiceMessage(s));
+  };
+  window.sendDueWhatsApp = function (name) {
+    const c = db.customers.find(row => row[0] === name);
+    if (!c || Number(c[4]) <= 0) return toast('No outstanding due found');
+    const entries = (Array.isArray(db.manualCredits) ? db.manualCredits : []).filter(entry => entry.name === name);
+    const message = `O SUPPLEMENT\nUdhaar reminder\nCustomer: ${c[0]}\nOutstanding balance: ${money(c[4])}\n${entries.length ? 'Previous udhaar entries:\n'+entries.map(e=>`${e.date} · ${money(e.amount)}${e.note ? ' · '+e.note : ''}`).join('\n')+'\n' : ''}\nPlease arrange payment when convenient. If already paid, please ignore this reminder. Thank you.\nDhantola Bazar · 87248 11023`;
+    whatsapp(c[1], message);
+  };
+})();
