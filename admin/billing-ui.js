@@ -33,7 +33,11 @@
   function invoiceMessage(s) {
     return `O SUPPLEMENT\nInvoice ${s[0]}\nCustomer: ${s[1]}\nDate: ${s[2]}\nPayment: ${s[3]}\n\n${invoiceItemsText(s)}\n${Number(s[9]) > 0 ? 'Discount: '+money(s[9])+'\n' : ''}\nTotal: ${money(s[4])}\nPaid: ${money(s[5])}\nDue: ${money(Math.max(0,s[4]-s[5]))}\nThank you!\n87248 11023`;
   }
-  function whatsapp(phone, message) {
+  function whatsapp(phone, message, amount = 0, reference = 'O Supplement') {
+    if (Number(amount) > 0) {
+      const params = new URLSearchParams({ pa: upiId, pn: 'O SUPPLEMENT', am: Number(amount).toFixed(2), cu: 'INR', tn: reference });
+      message += '\n\n*Payment details*\nUPI ID: ' + upiId + '\nPay via UPI: upi://pay?' + params.toString();
+    }
     let digits = String(phone || '').replace(/\D/g, '');
     if (digits.length === 10) digits = '91' + digits;
     if (!/^91[6-9]\d{9}$/.test(digits)) return toast('Add a valid 10-digit customer mobile number first');
@@ -63,7 +67,7 @@
     const s = db.sales[i];
     if (!s) return;
     const customer = db.customers.find(c => c[0] === s[1]);
-    whatsapp(customer?.[1], invoiceMessage(s));
+    whatsapp(customer?.[1], invoiceMessage(s), dueAmount(s), 'Invoice ' + s[0]);
   };
   window.sendDueWhatsApp = function (name) {
     const c = db.customers.find(row => row[0] === name);
@@ -87,6 +91,6 @@
       'Dhantola Bazar, Assam',
       'Contact: 87248 11023'
     ].join('\n');
-    whatsapp(c[1], message);
+    whatsapp(c[1], message, c[4], 'O Supplement udhaar');
   };
 })();
