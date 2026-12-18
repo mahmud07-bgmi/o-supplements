@@ -32,10 +32,27 @@
     history.replaceChildren();
     const entries = Array.isArray(db.manualCredits) ? db.manualCredits : [];
     if (!entries.length) { history.textContent = 'No previous udhaar added yet.'; return; }
-    for (const entry of entries) {
+    for (const [index, entry] of entries.entries()) {
       const row = document.createElement('div');
       row.className = 'dueitem';
-      row.textContent = `${entry.name} · ${money(entry.amount)} · ${entry.date}${entry.note ? ' · ' + entry.note : ''}`;
+      const details = document.createElement('span');
+      details.textContent = `${entry.name} · ${money(entry.amount)} · ${entry.date}${entry.note ? ' · ' + entry.note : ''}`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn';
+      remove.textContent = 'Delete';
+      remove.addEventListener('click', () => {
+        const customer = db.customers.find(c => c[0] === entry.name);
+        const balance = numericAmount(customer?.[4]);
+        if (!customer || balance < numericAmount(entry.amount)) return toast('Payment may already be recorded. This entry cannot be safely deleted.');
+        if (!confirm(`Delete ${money(entry.amount)} previous udhaar for ${entry.name}? Their outstanding balance will be reduced by this amount.`)) return;
+        customer[4] = Math.round((balance - numericAmount(entry.amount)) * 100) / 100;
+        db.manualCredits.splice(index, 1);
+        persist();
+        refreshHistory();
+        toast('Previous udhaar deleted');
+      });
+      row.append(details, remove);
       history.append(row);
     }
   }

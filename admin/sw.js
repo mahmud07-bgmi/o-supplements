@@ -1,4 +1,4 @@
-const CACHE = 'o-supplement-shell-v4';
+const CACHE = 'o-supplement-shell-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './pwa.js', './manual-credit.js', './billing-ui.js', './credit-share.js', './supabase-init.js', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
