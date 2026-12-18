@@ -1,0 +1,19 @@
+/* O Supplement application interface */
+:root{--app-blue:#377dff;--app-border:#26364e;--app-muted:#a5b3c8;--app-panel:#111c2d}
+body{font-family:'DM Sans',system-ui,sans-serif;letter-spacing:-.01em;background:#080e19}
+.sidebar{border-right:1px solid #223149;background:linear-gradient(180deg,#101a2b,#090f1c 72%);padding:24px 15px}
+.brand{gap:12px;padding:0 8px 22px}.brandmark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#60a5fa,#2155df);font-size:24px}
+.brand strong{font:800 15px Manrope,system-ui;letter-spacing:.4px}.brand small{font-size:9px;letter-spacing:1px}
+.nav{gap:4px}.nav button{min-height:42px;font-size:13px;gap:11px;border-radius:11px}.nav button.active{background:#2249aa;box-shadow:inset 3px 0 #8cb8ff}.nav .ico{font-size:17px}
+.topbar{background:#0c1423ed;border-bottom:1px solid var(--app-border)}
+.content{max-width:1500px;margin:auto;padding:30px 32px 60px}.welcome h1{font-family:Manrope,system-ui;font-weight:800;letter-spacing:-1.2px}.welcome p,.subtext{color:var(--app-muted)}
+.card{border:1px solid var(--app-border);background:var(--app-panel);border-radius:17px;box-shadow:0 8px 24px #00000017}
+.btn,.iconbtn,.select,input,select{border-radius:10px}.btn{min-height:38px;font-weight:700}.btn.primary{background:#2864e8;border-color:#548cff;box-shadow:0 5px 16px #1d4ed832}
+.stat{min-height:124px;padding:17px;position:relative;overflow:hidden}.stat strong.number{font:800 25px Manrope,system-ui;letter-spacing:-1px;color:#f4f7ff}.stathead{font-weight:700;color:#b9c7dc}.stat-icon{border-radius:12px;background:#1b3564;color:#94bfff}.trend{color:#9bb9ec}
+.stats{gap:14px}.cardhead h2,.rowtitle{font-family:Manrope,system-ui;font-weight:800;letter-spacing:-.4px}.tablewrap{overflow-x:auto}.panel{min-width:0}
+.app-intro{position:relative;overflow:hidden;border:1px solid #31528a;border-radius:22px;padding:25px 27px;margin-bottom:22px;background:radial-gradient(ellipse at 93% 0,#315dc0 0,transparent 42%),linear-gradient(115deg,#142b50,#13213a 65%,#142b50);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.app-intro:after{content:'';position:absolute;right:-35px;top:-90px;width:210px;height:210px;border:1px solid #9bc4ff33;border-radius:50%;box-shadow:0 0 0 26px #9bc4ff0c,0 0 0 52px #9bc4ff0a;pointer-events:none}
+.app-intro .intro-label{color:#9cc4ff;font-size:10px;letter-spacing:1.6px;font-weight:800;text-transform:uppercase}.app-intro h2{font:800 23px Manrope,system-ui;letter-spacing:-.8px;margin:7px 0 4px;color:#fff}.app-intro p{color:#c2d2eb;margin:0;font-size:13px}.app-intro .btn{z-index:1;flex-shrink:0}
+.app-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 22px}.app-shortcuts button{background:#111e32;border:1px solid #2c405f;border-radius:14px;color:#eaf1ff;padding:14px;text-align:left;font-weight:700;display:flex;align-items:center;gap:11px;min-height:56px}.app-shortcuts button:hover{background:#1a2d4b}.app-shortcuts b{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#203d71;color:#9ac3ff;font-size:17px;flex-shrink:0}
+.mobile-dock{backdrop-filter:blur(20px)}
+@media(max-width:780px){.content{padding:17px 14px calc(100px + env(safe-area-inset-bottom))}.app-intro{padding:19px;margin-bottom:14px;border-radius:18px;align-items:flex-start;flex-direction:column}.app-intro h2{font-size:21px}.app-intro .btn{min-height:36px}.app-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}.app-shortcuts button{padding:10px;min-height:48px;font-size:12px}.stat{min-height:102px;padding:12px}.stat strong.number{font-size:20px}.card{border-radius:15px}.welcome{margin-bottom:15px}.mobile-dock{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));border-radius:19px}}

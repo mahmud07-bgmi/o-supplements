@@ -47,6 +47,22 @@
       const customer = db.customers.find(c => c[0] === row.firstElementChild?.textContent);
       const target = row.lastElementChild;
       if (!customer || !target || row.querySelector('.customer-delete')) continue;
+      const phoneButton = document.createElement('button');
+      phoneButton.type = 'button';
+      phoneButton.className = 'btn customer-phone';
+      phoneButton.textContent = customer[1] ? 'Edit phone' : 'Add phone';
+      phoneButton.style.margin = '4px';
+      phoneButton.addEventListener('click', () => {
+        const input = prompt(`Mobile number for ${customer[0]}`, customer[1] || '');
+        if (input === null) return;
+        let digits = input.replace(/\D/g, '');
+        if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+        if (!/^[6-9]\d{9}$/.test(digits)) return toast('Enter a valid 10-digit Indian mobile number');
+        customer[1] = digits;
+        persist();
+        toast('Customer phone saved');
+      });
+      target.append(phoneButton);
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'btn customer-delete';

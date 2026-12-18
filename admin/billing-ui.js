@@ -61,7 +61,7 @@
       '*O SUPPLEMENT*',
       'Gym Nutrition & Supplements',
       '',
-      `Assalamu alaikum ${c[0]} ji,`,
+      `Dear ${c[0]},`,
       '',
       'Aapke account ka payment reminder hai.',
       '',
