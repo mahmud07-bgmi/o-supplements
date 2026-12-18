@@ -1,5 +1,5 @@
-const CACHE = 'o-supplement-shell-v10';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './pwa.js', './manual-credit.js', './billing-ui.js', './credit-share.js', './contact-picker.js', './app-design.css', './app-design.js', './supabase-init.js', './icon.svg'];
+const CACHE = 'o-supplement-shell-v11';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './pwa.js', './manual-credit.js', './billing-ui.js', './credit-share.js', './contact-picker.js', './app-design.css', './app-design.js', './customer-phone.js', './supabase-init.js', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
