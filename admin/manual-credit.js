@@ -36,7 +36,13 @@
       const row = document.createElement('div');
       row.className = 'dueitem';
       const details = document.createElement('span');
-      details.textContent = `${entry.name} · ${money(entry.amount)} · ${entry.date}${entry.note ? ' · ' + entry.note : ''}`;
+      details.textContent = `${entry.name || 'Unnamed customer'} · ${money(entry.amount)} · ${entry.date}${entry.note ? ' · ' + entry.note : ''}`;
+      const phone = document.createElement('button');
+      phone.type = 'button';
+      phone.className = 'btn';
+      const linkedCustomer = db.customers.find(c => String(c[0] ?? '') === String(entry.name ?? ''));
+      phone.textContent = linkedCustomer?.[1] ? 'Edit phone' : 'Add phone';
+      phone.onclick = () => window.editSavedUdhaarPhone(entry.name);
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'btn';
@@ -52,7 +58,7 @@
         refreshHistory();
         toast('Previous udhaar deleted');
       });
-      row.append(details, remove);
+      row.append(details, phone, remove);
       history.append(row);
     }
   }

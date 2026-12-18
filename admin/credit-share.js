@@ -1,5 +1,46 @@
 (function () {
   'use strict';
+  function editCreditPhone(customer) {
+    const input = prompt('Mobile number for this saved udhaar', customer[1] || '');
+    if (input === null) return;
+    let digits = input.replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+    if (!/^[6-9]\d{9}$/.test(digits)) return toast('Enter a valid 10-digit mobile number');
+    customer[1] = digits;
+    persist();
+    toast('Udhaar phone number saved');
+  }
+  function creditPhoneButtons() {
+    const rows = document.getElementById('creditRows');
+    if (!rows) return;
+    for (const row of rows.children) {
+      const customer = db.customers.find(c => String(c[0] ?? '') === (row.firstElementChild?.textContent || ''));
+      if (!customer || row.querySelector('.credit-phone')) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn credit-phone';
+      button.textContent = customer[1] ? 'Edit phone' : 'Add phone';
+      button.style.margin = '4px';
+      button.onclick = () => editCreditPhone(customer);
+      row.lastElementChild?.append(button);
+    }
+  }
+  window.editSavedUdhaarPhone = name => {
+    const customer = db.customers.find(c => String(c[0] ?? '') === String(name ?? ''));
+    if (customer) editCreditPhone(customer);
+    else {
+      const input = prompt('Mobile number for this saved udhaar', '');
+      if (input === null) return;
+      let digits = input.replace(/\D/g, '');
+      if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+      if (!/^[6-9]\d{9}$/.test(digits)) return toast('Enter a valid 10-digit mobile number');
+      const entries = (Array.isArray(db.manualCredits) ? db.manualCredits : []).filter(e => String(e.name ?? '') === String(name ?? ''));
+      const balance = entries.reduce((sum, e) => sum + numericAmount(e.amount), 0);
+      db.customers.push([String(name ?? ''), digits, 0, 0, balance, '']);
+      persist();
+      toast('Udhaar phone number saved');
+    }
+  };
   function clearDue(customer) {
     const balance = numericAmount(customer[4]);
     if (balance <= 0) return;
@@ -81,11 +122,12 @@
     }
   }
   const previousRenderAll = renderAll;
-  renderAll = function () { previousRenderAll(); creditButtons(); customerDeleteButtons(); };
+  renderAll = function () { previousRenderAll(); creditButtons(); creditPhoneButtons(); customerDeleteButtons(); };
   const previousRenderCustomers = renderCustomers;
-  renderCustomers = function () { previousRenderCustomers(); creditButtons(); customerDeleteButtons(); };
+  renderCustomers = function () { previousRenderCustomers(); creditButtons(); creditPhoneButtons(); customerDeleteButtons(); };
   const previousRenderDashboard = renderDashboard;
   renderDashboard = function () { previousRenderDashboard(); creditButtons(); };
   creditButtons();
+  creditPhoneButtons();
   customerDeleteButtons();
 })();
