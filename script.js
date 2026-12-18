@@ -1,41 +1,59 @@
-const products = [
-  {name:'Avvatar 100% Performance Whey', price:2799, mrp:2999, img:'assets/avvatar-whey.jpg', desc:'Belgian Chocolate, 1kg premium whey protein', tag:'17% OFF'},
-  {name:'MuscleBlaze Creatine Monohydrate', price:999, mrp:1099, img:'assets/mb-creatine.jpg', desc:'Micronised creatine, 250g unflavoured', tag:'27% OFF'},
-  {name:'MuscleBlaze WrathX Pre Workout', price:1999, mrp:2199, img:'assets/mb-wrathx.jpg', desc:'Fruit Fury pre-workout for pump and energy', tag:'25% OFF'},
-  {name:'MB Biozyme Performance Whey', price:3399, mrp:3499, img:'assets/mb-whey.jpg', desc:'Rich Chocolate, 1kg performance whey', tag:'20% OFF'},
-  {name:'Wellcore Creatine', price:499, mrp:699, img:'assets/wellcore.avif', desc:'Premium creatine for strength and power', tag:'23% OFF'}
-];
-let cart=[];
-function renderProducts(list=products){
-  document.getElementById('productGrid').innerHTML=list.map((p,i)=>`
-    <div class="card">
-      <div class="badge">${p.tag}</div>
-      <div class="card-img"><img src="${p.img}" alt="${p.name}"></div>
-      <div class="rating">★★★★★ 4.${8-i}</div>
-      <h3>${p.name}</h3>
-      <p class="desc">${p.desc}</p>
-      <div class="price"><b>₹${p.price}</b><del>₹${p.mrp}</del></div>
-      <button onclick="addToCart(${i})">Add to Cart</button>
-    </div>`).join('');
-}
-function addToCart(i){cart.push(products[i]);updateCart();document.getElementById('cartBox').classList.add('open')}
-function updateCart(){
-  document.getElementById('cartCount').innerText=cart.length;
-  document.getElementById('cartItems').innerHTML=cart.map((p,i)=>`<div class="cart-item"><span>${p.name}<br>₹${p.price}</span><button onclick="removeItem(${i})">Remove</button></div>`).join('');
-  document.getElementById('total').innerText=cart.reduce((s,p)=>s+p.price,0);
-}
-function removeItem(i){cart.splice(i,1);updateCart()}
-function toggleCart(){document.getElementById('cartBox').classList.toggle('open')}
-function searchProducts(){
-  const q=document.getElementById('search').value.toLowerCase();
-  renderProducts(products.filter(p=>p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)));
-}
-function orderWhatsApp(){
-  if(!cart.length){alert('Cart empty hai bhai');return}
-  let total=cart.reduce((s,p)=>s+p.price,0);
-  let msg='Hello O Supplements, mujhe ye order karna hai:%0A%0A';
-  cart.forEach((p,i)=>msg+=`${i+1}. ${p.name} - ₹${p.price}%0A`);
-  msg+=`%0ATotal: ₹${total}`;
-  window.open('https://wa.me/918724811023?text='+msg,'_blank');
-}
-renderProducts();
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const rupees = value => '₹' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  let products = [], cart = [];
+  function render() {
+    const query = get('search').value.trim().toLowerCase(), category = get('category').value;
+    const visible = products.map((p, i) => ({p, i})).filter(({p}) =>
+      (!category || p.category === category) && (p.name + ' ' + p.category).toLowerCase().includes(query));
+    get('resultCount').textContent = visible.length + ' products';
+    const grid = get('products');
+    grid.replaceChildren();
+    if (!visible.length) { grid.textContent = products.length ? 'No matching products.' : 'Catalogue is being prepared. Please check back soon.'; return; }
+    for (const {p, i} of visible) {
+      const card = document.createElement('article'); card.className = 'product';
+      const photo = document.createElement('div'); photo.className = 'photo';
+      if (p.image && String(p.image).startsWith('data:image/')) {
+        const img = document.createElement('img'); img.src = p.image; img.alt = p.name; photo.append(img);
+      } else photo.textContent = 'No photo';
+      const categoryLabel = document.createElement('div'); categoryLabel.className = 'category'; categoryLabel.textContent = p.category;
+      const name = document.createElement('h3'); name.textContent = p.name;
+      const price = document.createElement('div'); price.className = 'price'; price.textContent = rupees(p.price);
+      const stock = document.createElement('div'); stock.className = 'desc'; stock.textContent = p.stock > 0 ? 'In stock' : 'Out of stock';
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'primary';
+      button.textContent = p.stock > 0 ? 'Add to cart' : 'Unavailable'; button.disabled = p.stock <= 0;
+      button.onclick = () => { const line = cart.find(x => x.i === i); if ((line?.qty || 0) >= p.stock) return; if (line) line.qty++; else cart.push({i, qty:1}); updateCart(); get('cartDialog').showModal(); };
+      card.append(photo, categoryLabel, name, price, stock, button); grid.append(card);
+    }
+  }
+  function updateCart() {
+    const box = get('cartItems'); box.replaceChildren();
+    for (const line of cart) {
+      const p = products[line.i], row = document.createElement('div'); row.className = 'cart-line';
+      const label = document.createElement('span'); label.textContent = p.name + ' × ' + line.qty + ' · ' + rupees(p.price * line.qty);
+      const controls = document.createElement('div');
+      for (const [text, delta] of [['−', -1], ['＋', 1]]) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+        b.onclick = () => { line.qty += delta; line.qty = Math.min(line.qty, p.stock); cart = cart.filter(x => x.qty > 0); updateCart(); };
+        controls.append(b);
+      }
+      row.append(label, controls); box.append(row);
+    }
+    get('cartCount').textContent = cart.reduce((n, x) => n + x.qty, 0);
+    get('total').textContent = rupees(cart.reduce((n, x) => n + products[x.i].price * x.qty, 0));
+  }
+  get('cartOpen').onclick = () => { updateCart(); get('cartDialog').showModal(); };
+  get('cartClose').onclick = () => get('cartDialog').close();
+  get('search').oninput = render; get('category').onchange = render;
+  get('orderForm').onsubmit = event => {
+    event.preventDefault(); if (!cart.length) return;
+    const message = ['*O SUPPLEMENT*', '*Customer order request*', 'Name: ' + get('buyerName').value.trim(), ...cart.map(x => products[x.i].name + ' × ' + x.qty + ' · ' + rupees(products[x.i].price * x.qty)), 'Total: ' + get('total').textContent, ...(get('buyerNote').value.trim() ? ['Delivery note: ' + get('buyerNote').value.trim()] : []), 'Please confirm availability and delivery.'].join('\n');
+    window.open('https://wa.me/918724811023?text=' + encodeURIComponent(message), '_blank', 'noopener');
+  };
+  fetch('catalog.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw Error(); return r.json(); }).then(data => {
+    products = Array.isArray(data.products) ? data.products.filter(p => p.name && Number.isFinite(Number(p.price))) : [];
+    for (const cat of [...new Set(products.map(p => p.category))].sort()) get('category').add(new Option(cat, cat));
+    render();
+  }).catch(() => { get('products').textContent = 'Catalogue could not be loaded. Please refresh.'; });
+})();

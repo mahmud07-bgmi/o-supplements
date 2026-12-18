@@ -1,125 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>O Supplements | Whey Protein, Creatine & Pre Workout</title>
-
-  <meta name="description"
-        content="Buy original Whey Protein, Creatine, Mass Gainer, Pre Workout and Gym Supplements from O Supplements.">
-
-  <meta name="keywords"
-        content="whey protein, creatine, pre workout, mass gainer, gym supplements, O Supplements">
-
-  <meta name="robots" content="index, follow">
-
-  <meta property="og:title"
-        content="O Supplements | Premium Supplement Store">
-
-  <meta property="og:description"
-        content="100% Authentic Gym Supplements at Best Prices">
-
-  <meta property="og:image"
-        content="https://o-supplements.vercel.app/assets/logo.png">
-
-  <meta property="og:type"
-        content="website">
-
-  <meta property="og:url"
-        content="https://o-supplements.vercel.app/">
-
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="description" content="Shop O Supplement gym nutrition and order through WhatsApp.">
+  <title>O Supplement | Gym Nutrition</title>
+  <link rel="icon" href="admin/icon.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
-  <header class="navbar">
-    <div class="brand">
-      <img src="assets/logo.png" alt="O Supplements Logo" />
-      <div>
-        <strong>O Supplements</strong>
-        <span>100% Authentic</span>
-      </div>
-    </div>
-
-    <input
-      id="search"
-      onkeyup="searchProducts()"
-      placeholder="Search protein, creatine, pre workout..."
-    />
-
-    <button class="cart-btn" onclick="toggleCart()">
-      Cart <span id="cartCount">0</span>
-    </button>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/logo.png" alt=""><span>O SUPPLEMENT<small>GYM NUTRITION</small></span></a>
+    <button id="cartOpen" class="cart-button" type="button">Cart <span id="cartCount">0</span></button>
   </header>
-
-  <section class="hero">
-    <div class="hero-text">
-      <span class="tag">India's Premium Fitness Store</span>
-
-      <h1>
-        Build Muscle.<br>
-        Boost Performance.
-      </h1>
-
-      <p>
-        Protein, Creatine, Pre-workout and fitness essentials at best prices.
-      </p>
-
-      <a href="#products">Shop Now</a>
-    </div>
-
-    <div class="hero-card">
-      <img src="assets/mb-whey.jpg" alt="Whey Protein" />
-      <div>
-        <b>Deal of the Day</b><br>
-        <span>Up to 35% OFF</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="features">
-    <div>✅ Authentic Products</div>
-    <div>🚚 Fast Delivery</div>
-    <div>💬 WhatsApp Order</div>
-    <div>⭐ Premium Brands</div>
-  </section>
-
-  <section id="products" class="products">
-    <div class="section-title">
-      <h2>Best Sellers</h2>
-      <p>Amazon-style premium product cards</p>
-    </div>
-
-    <div class="grid" id="productGrid"></div>
-  </section>
-
-  <aside class="cart" id="cartBox">
-    <div class="cart-head">
-      <h2>Your Cart</h2>
-      <button onclick="toggleCart()">×</button>
-    </div>
-
-    <div id="cartItems"></div>
-
-    <h3>
-      Total: ₹<span id="total">0</span>
-    </h3>
-
-    <button class="whatsapp" onclick="orderWhatsApp()">
-      Order on WhatsApp
-    </button>
-  </aside>
-
-  <footer>
-    <h3>O Supplements</h3>
-    <p>Instagram: @o_supplements__</p>
-    <p>📞 +91 87248 11023</p>
-    <p>📍 Dhantola Bazar & Chapar</p>
-  </footer>
-
+  <main>
+    <section class="hero">
+      <div><div class="eyebrow">O SUPPLEMENT STORE</div><h1>Gym nutrition,<br><em>delivered with care.</em></h1>
+      <p>Explore our supplement collection and send your order directly to our store on WhatsApp.</p>
+      <a class="primary" href="#collection">Browse products ↓</a></div>
+      <div class="hero-mark" aria-hidden="true"><img src="assets/logo.png" alt=""></div>
+    </section>
+    <section id="collection" class="collection">
+      <div class="section-head"><div><div class="eyebrow">SHOP CATALOGUE</div><h2>Our products</h2></div><span id="resultCount"></span></div>
+      <div class="filters"><input id="search" type="search" placeholder="Search products" aria-label="Search products"><select id="category" aria-label="Category"><option value="">All categories</option></select></div>
+      <div id="products" class="products" aria-live="polite">Loading products…</div>
+    </section>
+  </main>
+  <dialog id="cartDialog"><div class="dialog-head"><h2>Your cart</h2><button id="cartClose" type="button" aria-label="Close cart">×</button></div>
+    <div id="cartItems"></div><div class="total">Total <strong id="total">₹0</strong></div>
+    <form id="orderForm"><label>Your name<input id="buyerName" required maxlength="100" autocomplete="name"></label>
+    <label>Delivery address or note<input id="buyerNote" maxlength="250" autocomplete="street-address"></label>
+    <button class="primary" type="submit">Order on WhatsApp</button></form>
+  </dialog>
+  <footer>O SUPPLEMENT · Dhantola Bazar, Assam · 87248 11023</footer>
   <script src="script.js"></script>
-
 </body>
 </html>
