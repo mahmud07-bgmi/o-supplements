@@ -57,7 +57,24 @@
     const c = db.customers.find(row => row[0] === name);
     if (!c || Number(c[4]) <= 0) return toast('No outstanding due found');
     const entries = (Array.isArray(db.manualCredits) ? db.manualCredits : []).filter(entry => entry.name === name);
-    const message = `O SUPPLEMENT\nUdhaar reminder\nCustomer: ${c[0]}\nOutstanding balance: ${money(c[4])}\n${entries.length ? 'Previous udhaar entries:\n'+entries.map(e=>`${e.date} · ${money(e.amount)}${e.note ? ' · '+e.note : ''}`).join('\n')+'\n' : ''}\nPlease arrange payment when convenient. If already paid, please ignore this reminder. Thank you.\nDhantola Bazar · 87248 11023`;
+    const message = [
+      '*O SUPPLEMENT*',
+      'Gym Nutrition & Supplements',
+      '',
+      `Assalamu alaikum ${c[0]} ji,`,
+      '',
+      'Aapke account ka payment reminder hai.',
+      '',
+      `*Total baki: ${money(c[4])}*`,
+      ...(entries.length ? ['', '*Purane udhaar ki details*', ...entries.map(e => `• ${e.date} — ${money(e.amount)}${e.note ? ' ('+e.note+')' : ''}`)] : []),
+      '',
+      'Jab aapko suvidha ho, kripya baki payment kar dijiye. Agar payment ho chuka hai, toh is reminder ko ignore karein aur humein bata dein.',
+      '',
+      'Shukriya!',
+      '*O SUPPLEMENT*',
+      'Dhantola Bazar, Assam',
+      'Contact: 87248 11023'
+    ].join('\n');
     whatsapp(c[1], message);
   };
 })();
