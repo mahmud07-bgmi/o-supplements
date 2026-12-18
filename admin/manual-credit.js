@@ -42,7 +42,7 @@
       phone.className = 'btn';
       const linkedCustomer = db.customers.find(c => String(c[0] ?? '') === String(entry.name ?? ''));
       phone.textContent = linkedCustomer?.[1] ? 'Edit phone' : 'Add phone';
-      phone.onclick = () => window.editSavedUdhaarPhone(entry.name);
+      phone.onclick = () => window.editManualCreditPhone(entry);
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'btn';

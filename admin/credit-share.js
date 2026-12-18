@@ -41,6 +41,25 @@
       toast('Udhaar phone number saved');
     }
   };
+  window.editManualCreditPhone = entry => {
+    const oldName = String(entry.name ?? '');
+    const customer = db.customers.find(c => String(c[0] ?? '') === oldName);
+    if (oldName.trim() && customer) return editCreditPhone(customer);
+    const input = prompt('Enter mobile number for this saved udhaar', customer?.[1] || '');
+    if (input === null) return;
+    let digits = input.replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+    if (!/^[6-9]\d{9}$/.test(digits)) return toast('Enter a valid 10-digit mobile number');
+    const amount = numericAmount(entry.amount);
+    if (!customer || numericAmount(customer[4]) < amount) return toast('Balance changed. Review payments before updating this entry.');
+    const name = (prompt('Customer name (optional)', '') || '').trim() || digits;
+    if (db.customers.some(c => c !== customer && c[0] === name)) return toast('Customer name already exists. Use a distinct name.');
+    customer[4] = Math.round((numericAmount(customer[4]) - amount) * 100) / 100;
+    db.customers.push([name, digits, 0, 0, amount, '']);
+    entry.name = name;
+    persist();
+    toast('Saved udhaar updated with phone number');
+  };
   function clearDue(customer) {
     const balance = numericAmount(customer[4]);
     if (balance <= 0) return;
