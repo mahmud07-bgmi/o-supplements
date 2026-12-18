@@ -63,7 +63,31 @@
     if (phone.length === 10) phone = '91' + phone;
     if (!/^91[6-9]\d{9}$/.test(phone)) return toast('Add a valid mobile number for this supplier first');
     const note = get('orderNote').value.trim();
-    const message = ['*O SUPPLEMENT*', '', `Dear ${supplier[0]},`, '', 'Please arrange the following order.', '', '*Product list*', ...lines.map((line, i) => `${i + 1}. ${line.name} × ${line.qty}`), ...(note ? ['', `Note: ${note}`] : []), '', 'Please confirm availability and delivery details.', 'Thank you.', 'O SUPPLEMENT · 87248 11023'].join('\n');
+    const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const message = [
+      '*O SUPPLEMENT*',
+      '_Gym Nutrition & Supplements_',
+      '',
+      '*Purchase Order*',
+      `Date · ${date}`,
+      '',
+      `Dear ${supplier[0]},`,
+      '',
+      'Please arrange the following products for our store.',
+      '',
+      '*Order details*',
+      ...lines.map((line, i) => `${i + 1}. ${line.name}\n    Quantity · ${line.qty}`),
+      '',
+      `*Total units · ${lines.reduce((sum, line) => sum + line.qty, 0)}*`,
+      ...(note ? ['', `*Additional note*\n${note}`] : []),
+      '',
+      'Kindly confirm stock availability, final pricing and the expected delivery date. Please let us know if any item is unavailable.',
+      '',
+      'Thank you for your support.',
+      '*O SUPPLEMENT*',
+      'Dhantola Bazar, Assam',
+      'Contact · 87248 11023'
+    ].join('\n');
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
     toast('Order message opened for review in WhatsApp');
   };
