@@ -14,6 +14,17 @@
     .bill-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.bill-actions button{cursor:pointer}
   `;
   document.head.append(css);
+  const upiId = '8724811023@ptsbi';
+  const dueAmount = sale => Math.max(0, Math.round((Number(sale[4]) - Number(sale[5])) * 100) / 100);
+  const qrUrl = new URL('upi-qr.jpeg', document.baseURI).href;
+  function paymentLink(sale) {
+    const params = new URLSearchParams({ pa: upiId, pn: 'O SUPPLEMENT', am: dueAmount(sale).toFixed(2), cu: 'INR', tn: 'Invoice ' + String(sale[0]) });
+    return 'upi://pay?' + params.toString();
+  }
+  function paymentSection(sale) {
+    if (dueAmount(sale) <= 0) return '';
+    return `<div style="margin-top:18px;padding:16px;border:1px solid #dbe4f0;border-radius:12px;text-align:center"><b>Pay outstanding amount</b><br><img src="${escapeHtml(qrUrl)}" alt="O Supplement UPI payment QR" style="display:block;width:180px;max-width:100%;height:auto;margin:12px auto"><small>UPI ID · ${upiId}</small><div style="margin-top:10px">${money(dueAmount(sale))} due</div></div>`;
+  }
   function sheet(sale) {
     const items = Array.isArray(sale[8]) ? sale[8] : [];
     const rows = items.length ? `<table class="bill-items"><thead><tr><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${items.map(item => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.quantity)}</td><td>${money(item.rate)}</td><td>${money(item.total)}</td></tr>`).join('')}</tbody></table>` : '<p>Item details were not recorded for this invoice.</p>';
@@ -32,7 +43,8 @@
   window.invoice = function (i) {
     const s = db.sales[i];
     if (!s) return;
-    el('modal').innerHTML = `<div class="modalhead"><h2>Invoice ${escapeHtml(s[0])}</h2><button class="close" onclick="closeModal()">×</button></div>${sheet(s)}<div class="bill-actions"><button class="btn" onclick="printInvoice(${i})">Print / Save PDF</button><button class="btn" id="billShare">Share invoice</button><button class="btn primary" id="billWhatsApp">WhatsApp</button></div>`;
+    el('modal').innerHTML = `<div class="modalhead"><h2>Invoice ${escapeHtml(s[0])}</h2><button class="close" onclick="closeModal()">×</button></div>${sheet(s)}${paymentSection(s)}<div class="bill-actions"><button class="btn" onclick="printInvoice(${i})">Print / Save PDF</button><button class="btn" id="billShare">Share invoice</button><button class="btn primary" id="billWhatsApp">WhatsApp</button>${dueAmount(s) > 0 ? '<button class="btn primary" id="billPay">Pay via UPI</button>' : ''}</div>`;
+    if (el('billPay')) el('billPay').onclick = () => { window.location.href = paymentLink(s); };
     el('billShare').onclick = () => navigator.share ? navigator.share({title:'O Supplement invoice',text:invoiceMessage(s)}).catch(()=>{}) : navigator.clipboard?.writeText(invoiceMessage(s)).then(()=>toast('Invoice copied')).catch(()=>toast('Sharing unavailable'));
     el('billWhatsApp').onclick = () => sendWhatsApp(i);
     el('modalback').classList.add('open');
@@ -42,7 +54,7 @@
     if (!s) return;
     const win = window.open('', '_blank', 'width=680,height=800');
     if (!win) return toast('Allow pop-ups to print or save PDF');
-    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(s[0])} O Supplement</title><style>body{margin:24px;font-family:Arial,sans-serif}${css.textContent}@media print{body{margin:0}.bill-banner,.bill-total{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${sheet(s)}</body></html>`);
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(s[0])} O Supplement</title><style>body{margin:24px;font-family:Arial,sans-serif}${css.textContent}@media print{body{margin:0}.bill-banner,.bill-total{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>${sheet(s)}${paymentSection(s)}</body></html>`);
     win.document.close();
     win.focus();
     win.print();
