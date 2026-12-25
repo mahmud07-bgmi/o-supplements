@@ -12,7 +12,6 @@
     <div class="field"><label for="orderQty">Quantity</label><input id="orderQty" type="number" min="1" step="1" value="1"></div></div>
     <button class="btn" type="button" id="orderAdd">＋ Add product</button>
     <div id="orderLines" style="margin:14px 0"></div>
-    <div class="field"><label for="orderNote">Note (optional)</label><input id="orderNote" maxlength="250" placeholder="Delivery details"></div>
     <button type="button" class="btn primary" id="orderWhatsApp">Send order on WhatsApp</button>`;
   page.querySelector('.grid').before(panel);
   const get = id => document.getElementById(id);
@@ -62,32 +61,7 @@
     let phone = String(supplier[1] || '').replace(/\D/g, '');
     if (phone.length === 10) phone = '91' + phone;
     if (!/^91[6-9]\d{9}$/.test(phone)) return toast('Add a valid mobile number for this supplier first');
-    const note = get('orderNote').value.trim();
-    const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-    const message = [
-      '*O SUPPLEMENT*',
-      '_Gym Nutrition & Supplements_',
-      '',
-      '*Purchase Order*',
-      `Date · ${date}`,
-      '',
-      `Dear ${supplier[0]},`,
-      '',
-      'Please arrange the following products for our store.',
-      '',
-      '*Order details*',
-      ...lines.map((line, i) => `${i + 1}. ${line.name}\n    Quantity · ${line.qty}`),
-      '',
-      `*Total units · ${lines.reduce((sum, line) => sum + line.qty, 0)}*`,
-      ...(note ? ['', `*Additional note*\n${note}`] : []),
-      '',
-      'Kindly confirm availability and the expected delivery date. Please let us know if any item is unavailable.',
-      '',
-      'Thank you for your support.',
-      '*O SUPPLEMENT*',
-      'Dhantola Bazar, Assam',
-      'Contact · 87248 11023'
-    ].join('\n');
+    const message = lines.map(line => `${line.name} — ${line.qty} pcs`).join('\n');
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
     toast('Order message opened for review in WhatsApp');
   };
