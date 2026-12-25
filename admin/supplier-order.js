@@ -81,7 +81,7 @@
       `*Total units · ${lines.reduce((sum, line) => sum + line.qty, 0)}*`,
       ...(note ? ['', `*Additional note*\n${note}`] : []),
       '',
-      'Kindly confirm stock availability, final pricing and the expected delivery date. Please let us know if any item is unavailable.',
+      'Kindly confirm availability and the expected delivery date. Please let us know if any item is unavailable.',
       '',
       'Thank you for your support.',
       '*O SUPPLEMENT*',
